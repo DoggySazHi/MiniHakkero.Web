@@ -1,13 +1,18 @@
 {
   "scripts": {
-    "build": "vite build"
+    "build": "tsc && vite build",
+    "dev": "vite",
+    "typecheck": "tsc"
   },
   "dependencies": {
     "lucide": "^1.70.0",
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@types/three": "^0.187.0",
+    "@types/w3c-web-serial": "^1.0.9",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "typescript": "^7.0.2",
     "vite": "^8.3.8"
   }
 }

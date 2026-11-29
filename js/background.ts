@@ -4,13 +4,13 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { loadModel } from "./model-loader.js";
+import { loadModel } from "./model-loader.ts";
 
-let camera = null;
-let renderer = null;
-let domElement = null;
-let model = null;
-let composer = null;
+let camera: THREE.PerspectiveCamera | null = null;
+let renderer: THREE.WebGLRenderer | null = null;
+let domElement: HTMLCanvasElement | null = null;
+let model: THREE.Group | null = null;
+let composer: EffectComposer | null = null;
 
 if (!WebGL.isWebGL2Available()) {
     console.error("WebGL2 not available :(");
@@ -34,12 +34,15 @@ async function init() {
     // Add outline effect to all parts
     model.scale.set(scaleFactor, scaleFactor, scaleFactor);
     model.traverse((child) => {
-        if (child.isMesh) {
-            child.material.colorWrite = false; // Do not render the original mesh color
+        const childMesh = child as THREE.Mesh;
 
-            const edges = new THREE.EdgesGeometry(child.geometry, 30); // Edge detection, 30 degrees (doesn't really matter since it's mostly sharp angles)
+        if (childMesh.isMesh) {
+            const materials = Array.isArray(childMesh.material) ? childMesh.material : [childMesh.material];
+            materials.forEach((material) => material.colorWrite = false); // Do not render the original mesh color
+
+            const edges = new THREE.EdgesGeometry(childMesh.geometry, 30); // Edge detection, 30 degrees (doesn't really matter since it's mostly sharp angles)
             const lines = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xffffff }));
-            child.add(lines);
+            childMesh.add(lines);
         }
     });
     scene.add(model);
@@ -70,7 +73,7 @@ async function init() {
 let startTime = 0;
 const fadeDuration = 5000;
 
-function animate(time) {
+function animate(time: number) {
     if (!camera || !renderer || !domElement || !model || !composer) {
         // Waiting for asynchronous loading...
         return;
@@ -88,9 +91,9 @@ function animate(time) {
     }
 
     if (time - startTime < fadeDuration) {
-        domElement.style.opacity = (time - startTime) / fadeDuration;
+        domElement.style.opacity = `${(time - startTime) / fadeDuration}`;
     } else {
-        domElement.style.opacity = 1;
+        domElement.style.opacity = "1";
     }
 
     model.rotation.set(

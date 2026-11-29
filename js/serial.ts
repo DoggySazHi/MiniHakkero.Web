@@ -1,13 +1,19 @@
-let connectedDevice = null;
+let connectedDevice: SerialPort | null = null;
 
-const selectionModalDOM = document.getElementById("selection-modal");
-const requestSerialPortDOM = document.getElementById("request-serial-port");
-const disconnectDOM = document.getElementById("disconnect");
-const statusDOM = document.getElementById("status");
+// TS helper function to avoid casting everywhere
+function getElementById<T extends HTMLElement = HTMLElement>(id: string): T {
+    const element = document.getElementById(id);
+    return element as T;
+}
+
+const selectionModalDOM = getElementById("selection-modal");
+const requestSerialPortDOM = getElementById<HTMLButtonElement>("request-serial-port");
+const disconnectDOM = getElementById<HTMLButtonElement>("disconnect");
+const statusDOM = getElementById("status");
 
 if (!navigator.serial) {
     // Web Serial not supported :(
-    document.getElementById("no-webserial-modal").style.display = "block";
+    getElementById("no-webserial-modal").style.display = "block";
 } else {
     selectionModalDOM.style.display = "block";
 }
@@ -17,27 +23,25 @@ disconnectDOM.addEventListener("click", disconnect);
 listSerialPorts();
 
 // Basically taken from https://developer.chrome.com/docs/capabilities/serial
-class LineBreakTransformer {
-    constructor() {
-        this.chunks = "";
-    }
+class LineBreakTransformer implements Transformer<string, string> {
+    private chunks = "";
 
-    transform(chunk, controller) {
+    transform(chunk: string, controller: TransformStreamDefaultController<string>) {
         this.chunks += chunk;
         const lines = this.chunks.split("\n");
-        this.chunks = lines.pop();
+        this.chunks = lines.pop() ?? "";
         lines.forEach((line) => controller.enqueue(line));
     }
 
-    flush(controller) {
+    flush(controller: TransformStreamDefaultController<string>) {
         controller.enqueue(this.chunks);
     }
 }
 
 async function listSerialPorts() {
     const ports = await navigator.serial.getPorts();
-    const portList = document.getElementById("serial-port-list");
-    document.getElementById("serial-port-count").textContent = ports.length;
+    const portList = getElementById<HTMLUListElement>("serial-port-list");
+    getElementById("serial-port-count").textContent = String(ports.length);
 
     portList.innerHTML = "";
     ports.forEach((port) => {
@@ -58,7 +62,7 @@ async function listSerialPorts() {
 
 async function requestSerialPort() {
     try {
-        await navigator.serial.requestPort([{ usbVendorId: 0x2e8a }]);
+        await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x2e8a }] });
         listSerialPorts();
     } catch (error) {
         console.error("Failed to request serial port:", error);
@@ -66,7 +70,7 @@ async function requestSerialPort() {
 }
 
 async function connectedLoop() {
-    if (!connectedDevice) {
+    if (!connectedDevice?.readable) {
         return;
     }
 
@@ -76,7 +80,7 @@ async function connectedLoop() {
 
     const textDecoder = new TextDecoderStream();
     const lineBreakTransformer = new TransformStream(new LineBreakTransformer());
-    const readableStreamClosed = connectedDevice.readable.pipeTo(textDecoder.writable);
+    const readableStreamClosed = connectedDevice.readable.pipeTo(textDecoder.writable as WritableStream<Uint8Array>);
     const lineBreakStream = textDecoder.readable.pipeThrough(lineBreakTransformer);
     const reader = lineBreakStream.getReader();
 
@@ -102,8 +106,8 @@ async function connectedLoop() {
     selectionModalDOM.style.display = "block";
 }
 
-async function write(data) {
-    if (!connectedDevice) {
+async function write(data: string) {
+    if (!connectedDevice?.writable) {
         return;
     }
 
