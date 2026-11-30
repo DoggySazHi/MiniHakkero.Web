@@ -8,17 +8,53 @@
 </head>
 
 <body>
-    
-    <header>
-        <div class="header-block">
-            <h1>Hakkero Config</h1>
-            <p>Status: <span id="status">Disconnected</span></p>
-            <button id="disconnect" style="display: none;">Disconnect</button>
-        </div>
-    </header>
+    <div class="body-split">
+        <div>
+            <header>
+                <div class="header-block">
+                    <h1>Hakkero Config</h1>
+                    <div class="header-row">
+                        <span>System status: <span id="status">Disconnected</span></span>
+                        <button id="disconnect" class="disconnect" style="display: none;">Disconnect</button>
+                    </div>
+                </div>
+            </header>
 
-    <div class="content-block">
-        <!-- TODO need to make the split left/right resizable/collapsible -->
+            <div class="content-block">
+                <p>Current state: <span id="current-state"></span></p>
+                <p>Charge state: <span id="charge-state"></span></p>
+                <p>Battery sense reading: <span id="battery-sense-reading-voltage"></span>V (<span id="battery-sense-reading"></span>)</p>
+                <p>Charger sense reading: <span id="stat-sense-reading-voltage"></span>V (<span id="stat-sense-reading"></span>)</p>
+                <p>USB sense reading: <span id="usb-sense-reading-voltage"></span>V (<span id="usb-sense-reading"></span>)</p>
+            </div>
+
+            <div class="content-block">
+                <details>
+                    <summary>Show logs</summary>
+                    <textarea id="logs" rows="20" cols="35" disabled></textarea>
+                </details>
+            </div>
+        </div>
+
+        <div>
+            <div class="content-block">
+                <h1>Interface</h1>
+                <div class="header-row">
+                    <button id="load">Reload previous config (discard changes)</button>
+                    <button id="save">Save current config</button>
+                    <button id="bootsel" class="disconnect">Reboot to BOOTSEL</button>
+                </div>
+                <div class="button-display">
+                    <div id="button-state">OFF</div>
+                    <div id="button-indicator" class="button-indicator"></div>
+                    <div id="button-range" class="button-range">
+                        <div id="button-value" class="button-value"></div>
+                        <div id="button-press-threshold" class="button-press-threshold"></div>
+                        <div id="button-release-threshold" class="button-release-threshold"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="modal" id="selection-modal" style="display: none;">

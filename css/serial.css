@@ -31,6 +31,30 @@ button:hover {
     cursor: pointer;
 }
 
+.body-split {
+    display: flex;
+    flex-direction: row;
+    height: 100%;
+}
+
+.body-split > div:first-child {
+    height: 100%;
+    border-right: 2px double rgba(34, 34, 34, 1.0);
+    /* For the divider between the two halves */
+    margin-right: 5px;
+    padding-right: 5px;
+}
+
+h1 {
+    font-size: 16pt;
+}
+
+.header-row {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
 /* Modal for selection */
 .modal {
     position: fixed;
@@ -65,4 +89,72 @@ button:hover {
 
 .modal-content > details {
     margin-top: 10px;
+}
+
+textarea {
+    background-color: rgba(34, 34, 34, 1.0);
+    color: white;
+    resize: none;
+
+    margin-top: 4px;
+
+    border: 2px double black;
+    outline: 2px solid black;
+    outline-offset: -8px;
+}
+
+.disconnect {
+    color: red;
+}
+
+/* For the button ranges and stuff */
+
+.button-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.button-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2ex;
+    height: 2ex;
+    border: 2px double rgba(34, 34, 34, 1.0);
+    background-color: white;  /* TODO tie to value */
+}
+
+.button-range {
+    position: relative;
+
+    border: 2px double rgba(34, 34, 34, 1.0);
+    width: 2ex;
+    height: 10ex;
+}
+
+.button-value {
+    background-color: white;
+    position: absolute;
+    top: 100%;
+    transform: translateY(-100%);
+    width: 100%;
+    height: 5ex; /* TODO tie to value */
+}
+
+.button-press-threshold {
+    background-color: green;
+    position: absolute;
+    top: 60%; /* TODO tie to value */
+    width: 100%;
+    height: 4px;
+}
+
+.button-release-threshold {
+    background-color: red;
+    position: absolute;
+    top: 40%; /* TODO tie to value */
+    width: 100%;
+    height: 4px;
 }
