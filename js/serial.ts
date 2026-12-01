@@ -1,5 +1,5 @@
 import { onReceive } from "./serial-callback.ts";
-import { setLogSpeed, setWebPrint, setPrettyPrint } from "./serial-commands.ts";
+import { setLogSpeed, setWebPrint, setPrettyPrint, saveConfig, loadConfig, rebootToBootloader } from "./serial-commands.ts";
 
 let connectedDevice: SerialPort | null = null;
 let activeReader: ReadableStreamDefaultReader<string> | null = null;
@@ -14,6 +14,9 @@ function getElementById<T extends HTMLElement = HTMLElement>(id: string): T {
 const selectionModalDOM = getElementById("selection-modal");
 const requestSerialPortDOM = getElementById<HTMLButtonElement>("request-serial-port");
 const disconnectDOM = getElementById<HTMLButtonElement>("disconnect");
+const saveDOM = getElementById<HTMLButtonElement>("save");
+const loadDOM = getElementById<HTMLButtonElement>("load");
+const bootselDOM = getElementById<HTMLButtonElement>("bootsel");
 const statusDOM = getElementById("status");
 
 if (!navigator.serial) {
@@ -25,6 +28,16 @@ if (!navigator.serial) {
 
 requestSerialPortDOM.addEventListener("click", requestSerialPort);
 disconnectDOM.addEventListener("click", disconnect);
+saveDOM.addEventListener("click", async () => {
+    await saveConfig(write);
+});
+loadDOM.addEventListener("click", async () => {
+    await loadConfig(write);
+});
+bootselDOM.addEventListener("click", async () => {
+    await rebootToBootloader(write);
+});
+
 listSerialPorts();
 
 // Basically taken from https://developer.chrome.com/docs/capabilities/serial

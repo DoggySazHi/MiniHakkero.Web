@@ -3,10 +3,36 @@ export type StateMachineState =
     | "STATE_READY"
     | "STATE_FIRE";
 
+export function toStateMachineState(value: string): StateMachineState {
+    switch (value) {
+        case "0":
+            return "STATE_IDLE";
+        case "1":
+            return "STATE_READY";
+        case "2":
+            return "STATE_FIRE";
+        default:
+            throw new Error(`Unknown state: ${value}`);
+    }
+}
+
 export type ChargeState =
     "CHARGE_NOT_CHARGING"
     | "CHARGE_CHARGING"
     | "CHARGE_FULLY_CHARGED";
+
+export function toChargeState(value: string): ChargeState {
+    switch (value) {
+        case "0":
+            return "CHARGE_NOT_CHARGING";
+        case "1":
+            return "CHARGE_CHARGING";
+        case "2":
+            return "CHARGE_FULLY_CHARGED";
+        default:
+            throw new Error(`Unknown charge state: ${value}`);
+    }
+}
 
 export interface MiniHakkeroState {
     currentState: StateMachineState;
