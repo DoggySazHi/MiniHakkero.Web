@@ -99,8 +99,6 @@ textarea {
     margin-top: 4px;
 
     border: 2px double black;
-    outline: 2px solid black;
-    outline-offset: -8px;
 }
 
 .disconnect {

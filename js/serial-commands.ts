@@ -1,34 +1,25 @@
-type Writeable = (data: string) => void;
+import { queueCommand } from "./serial-queue.ts";
 
-const outgoingCommands: { [command: string]: string; } = {};
+type Writeable = (data: string) => Promise<void>;
 
-function queueCommand(command: string, data: string = "") {
-    if (command in outgoingCommands) {
-        return false;
-    }
-
-    outgoingCommands[command] = data;
-    return true;
-}
-
-function setLogSpeed(write: Writeable, speed: number) {
+export async function setLogSpeed(write: Writeable, speed: number) {
     if (!queueCommand("x0", `${speed}`)) return;
-    write(`x0 ${speed}`);
+    await write(`x0 ${speed}`);
 }
 
-function setWebPrint(write: Writeable, active: boolean) {
+export async function setWebPrint(write: Writeable, active: boolean) {
     const activeString = active ? "1" : "0";
     if (!queueCommand("x1", activeString)) return;
-    write(`x1 ${activeString}`);
+    await write(`x1 ${activeString}`);
 }
 
-function setPrettyPrint(write: Writeable, active: boolean) {
+export async function setPrettyPrint(write: Writeable, active: boolean) {
     const activeString = active ? "1" : "0";
     if (!queueCommand("x2", activeString)) return;
-    write(`x2 ${activeString}`);
+    await write(`x2 ${activeString}`);
 }
 
-function setTouchPinConfig(
+export async function setTouchPinConfig(
     write: Writeable,
     pin: number,
     touchBaseline: number,
@@ -37,20 +28,20 @@ function setTouchPinConfig(
 ) {
     const configString = `${pin} ${touchBaseline} ${touchPressThreshold} ${touchReleaseThreshold}`;
     if (!queueCommand("x3", configString)) return;
-    write(`x3 ${configString}`);
+    await write(`x3 ${configString}`);
 }
 
-function saveConfig(write: Writeable) {
+export async function saveConfig(write: Writeable) {
     if (!queueCommand("x4")) return;
-    write(`x4`);
+    await write(`x4`);
 }
 
-function loadConfig(write: Writeable) {
+export async function loadConfig(write: Writeable) {
     if (!queueCommand("x5")) return;
-    write(`x5`);
+    await write(`x5`);
 }
 
-function rebootToBootloader(write: Writeable) {
+export async function rebootToBootloader(write: Writeable) {
     if (!queueCommand("x6")) return;
-    write(`x6`);
+    await write(`x6`);
 }

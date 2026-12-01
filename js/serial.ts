@@ -1,4 +1,9 @@
+import { onReceive } from "./serial-callback.ts";
+import { setLogSpeed, setWebPrint, setPrettyPrint } from "./serial-commands.ts";
+
 let connectedDevice: SerialPort | null = null;
+let activeReader: ReadableStreamDefaultReader<string> | null = null;
+let keepRunning = false;
 
 // TS helper function to avoid casting everywhere
 function getElementById<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -74,33 +79,49 @@ async function connectedLoop() {
         return;
     }
 
+    keepRunning = true;
     statusDOM.textContent = "Connected";
     disconnectDOM.style.display = "block";
     selectionModalDOM.style.display = "none";
 
-    const textDecoder = new TextDecoderStream();
-    const lineBreakTransformer = new TransformStream(new LineBreakTransformer());
-    const readableStreamClosed = connectedDevice.readable.pipeTo(textDecoder.writable as WritableStream<Uint8Array>);
-    const lineBreakStream = textDecoder.readable.pipeThrough(lineBreakTransformer);
-    const reader = lineBreakStream.getReader();
+    await afterConnect();
 
-    while (connectedDevice.readable) {
+    while (connectedDevice.readable && keepRunning) {
+        const textDecoder = new TextDecoderStream();
+        const lineBreakTransformer = new TransformStream(new LineBreakTransformer());
+        const readableStreamClosed = connectedDevice.readable.pipeTo(textDecoder.writable as WritableStream<Uint8Array>);
+        const lineBreakStream = textDecoder.readable.pipeThrough(lineBreakTransformer);
+        const reader = lineBreakStream.getReader();
+        activeReader = reader;
+
         try {
             while (true) {
                 const { value, done } = await reader.read();
                 if (done) {
                     break;
                 }
-                // TODO do something with this data
-                console.log(value);
+                
+                onReceive(value);
             }
+        } catch (ex) {
+            console.error("Error reading from port:", ex);
         } finally {
             reader.releaseLock();
+            activeReader = null;
         }
+
+        await readableStreamClosed.catch(() => { });
     }
 
-    await readableStreamClosed.catch(() => { });
+    await beforeDisconnect();
 
+    try {
+        await connectedDevice.close();
+    } catch (ex) {
+        console.error("Error closing port:", ex);
+    }
+
+    connectedDevice = null;
     statusDOM.textContent = "Disconnected";
     disconnectDOM.style.display = "none";
     selectionModalDOM.style.display = "block";
@@ -125,11 +146,25 @@ async function write(data: string) {
     }
 }
 
+async function afterConnect() {
+    await setLogSpeed(write, 32);
+    await setWebPrint(write, true);
+    await setPrettyPrint(write, false);
+}
+
+async function beforeDisconnect() {
+    await setWebPrint(write, false);
+    await setPrettyPrint(write, true);
+    await setLogSpeed(write, 1000);
+}
+
 async function disconnect() {
-    if (!connectedDevice) {
+    if (!activeReader || !connectedDevice) {
         return;
     }
 
-    await connectedDevice.close();
-    connectedDevice = null;
+    keepRunning = false;
+    statusDOM.textContent = "Disconnecting...";
+    disconnectDOM.style.display = "none";
+    await activeReader.cancel();
 }
