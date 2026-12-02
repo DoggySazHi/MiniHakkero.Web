@@ -1,6 +1,6 @@
 import { queueCommand } from "./serial-queue.ts";
 
-type Writeable = (data: string) => Promise<void>;
+export type Writeable = (data: string) => Promise<void>;
 
 export async function setLogSpeed(write: Writeable, speed: number) {
     if (!await queueCommand("x0", `${speed}`)) return;

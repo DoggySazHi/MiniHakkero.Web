@@ -1,5 +1,7 @@
 import { OutgoingCommands } from "./serial-queue.ts";
 import { State, toChargeState, toStateMachineState } from "./serial-state.ts";
+import { setTouchPinConfig } from "./serial-commands.ts";
+import type { Writeable } from "./serial-commands.ts";
 
 const logOutputDOM = document.getElementById("logs") as HTMLPreElement;
 const currentStateDOM = document.getElementById("current-state") as HTMLSpanElement;
@@ -10,6 +12,11 @@ const statSenseReadingDOM = document.getElementById("stat-sense-reading") as HTM
 const statSenseVoltageDOM = document.getElementById("stat-sense-reading-voltage") as HTMLSpanElement;
 const usbSenseReadingDOM = document.getElementById("usb-sense-reading") as HTMLSpanElement;
 const usbSenseReadingVoltageDOM = document.getElementById("usb-sense-reading-voltage") as HTMLSpanElement;
+
+const buttonListDOM = document.querySelector(".button-list") as HTMLDivElement;
+const touchButtonDisplayDOM = document.querySelector(".button-display") as HTMLDivElement; // Template
+
+let Write: Writeable | null = null;
 
 function log(message: string) {
     logOutputDOM.textContent += `${message}\n`;
@@ -23,6 +30,10 @@ function postLog() {
     if (logOutputDOM.textContent.length > 10000) {
         logOutputDOM.textContent = logOutputDOM.textContent.slice(-5000);
     }
+}
+
+export function setWriter(write: Writeable) {
+    Write = write;
 }
 
 export function onReceive(line: string) {
@@ -52,12 +63,12 @@ export function onReceive(line: string) {
             break;
         case "xb":
             State.buttonStates[parseInt(command[1])] = {
-                state: command[1] === "1",
-                isTouchButton: command[2] === "1",
-                touchReading: parseInt(command[3]),
-                touchBaseline: parseInt(command[4]),
-                touchPressThreshold: parseInt(command[5]),
-                touchReleaseThreshold: parseInt(command[6])
+                state: command[2] === "1",
+                isTouchButton: command[3] === "1",
+                touchReading: parseInt(command[4]),
+                touchBaseline: parseInt(command[5]),
+                touchPressThreshold: parseInt(command[6]),
+                touchReleaseThreshold: parseInt(command[7])
             };
             break;
     }
@@ -70,4 +81,73 @@ export function onReceive(line: string) {
     statSenseVoltageDOM.textContent = `${(State.miniHakkeroState.statSenseReading * 3.3 / 4095).toFixed(2)}`;
     usbSenseReadingDOM.textContent = String(State.miniHakkeroState.usbSenseReading);
     usbSenseReadingVoltageDOM.textContent = `${(State.miniHakkeroState.usbSenseReading * 3.3 / 4095).toFixed(2)}`;
+
+    for (let i = 0; i < State.buttonStates.length; i++) {
+        const buttonState = State.buttonStates[i];
+
+        // Check if the DOM element exists for it
+        let buttonDisplayDOM = buttonListDOM.querySelector(`.button-display:nth-child(${i + 1})`) as HTMLDivElement;
+        if (buttonDisplayDOM == null) {
+            // Guaranteed to be in order because of array
+            buttonDisplayDOM = touchButtonDisplayDOM.cloneNode(true) as HTMLDivElement;
+            buttonListDOM.appendChild(buttonDisplayDOM);
+        }
+
+        buttonDisplayDOM.style.display = "flex";
+
+        const buttonStateDOM = buttonDisplayDOM.querySelector(".button-state") as HTMLDivElement;
+        const buttonIndicatorDOM = buttonDisplayDOM.querySelector(".button-indicator") as HTMLDivElement;
+        // const buttonRangeDOM = buttonDisplayDOM.querySelector(".button-range") as HTMLDivElement;
+        const buttonValueDOM = buttonDisplayDOM.querySelector(".button-value") as HTMLDivElement;
+        const buttonPressThresholdDOM = buttonDisplayDOM.querySelector(".button-press-threshold") as HTMLDivElement;
+        const buttonReleaseThresholdDOM = buttonDisplayDOM.querySelector(".button-release-threshold") as HTMLDivElement;
+        const buttonPressInputDOM = buttonDisplayDOM.querySelector(".button-press-input") as HTMLInputElement;
+        const buttonReleaseInputDOM = buttonDisplayDOM.querySelector(".button-release-input") as HTMLInputElement;
+        const buttonBaselineInputDOM = buttonDisplayDOM.querySelector(".button-baseline-input") as HTMLInputElement;
+        const buttonValueInputDOM = buttonDisplayDOM.querySelector(".button-value-input") as HTMLInputElement;
+
+        const thresholdMax = 8000; // Set by firmware, I'd hope
+
+        buttonStateDOM.textContent = buttonState.state ? "ON" : "OFF";
+        buttonIndicatorDOM.style.backgroundColor = buttonState.state ? "white" : "black";
+        buttonValueDOM.style.height = buttonState.isTouchButton ?
+            `${buttonState.touchReading / thresholdMax * 10}ex`:
+            (buttonState.state ? "10ex" : "0ex")
+        buttonPressThresholdDOM.style.display = buttonState.isTouchButton ? "block" : "none";
+        buttonPressThresholdDOM.style.top = `${buttonState.touchPressThreshold / thresholdMax * 100}%`;
+        buttonReleaseThresholdDOM.style.display = buttonState.isTouchButton ? "block" : "none";
+        buttonReleaseThresholdDOM.style.top = `${buttonState.touchReleaseThreshold / thresholdMax * 100}%`;
+        buttonPressInputDOM.disabled = !buttonState.isTouchButton;
+        if (buttonPressInputDOM.value === "" || parseInt(buttonPressInputDOM.value) === 0) {
+            buttonPressInputDOM.value = `${buttonState.touchPressThreshold}`;
+        }
+        buttonReleaseInputDOM.disabled = !buttonState.isTouchButton;
+        if (buttonReleaseInputDOM.value === "" || parseInt(buttonReleaseInputDOM.value) === 0) {
+            buttonReleaseInputDOM.value = `${buttonState.touchReleaseThreshold}`;
+        }
+        buttonBaselineInputDOM.disabled = !buttonState.isTouchButton;
+        if (buttonBaselineInputDOM.value === "" || parseInt(buttonBaselineInputDOM.value) === 0) {
+            buttonBaselineInputDOM.value = `${buttonState.touchBaseline}`;
+        }
+        buttonValueInputDOM.value = `${buttonState.touchReading}`;
+
+        const onChange = async () => {
+            if (Write == null) {
+                return;
+            }
+
+            await setTouchPinConfig(
+                Write,
+                i - State.buttonStates.reduce((o, item) => o + (item.isTouchButton ? 0 : 1), 0),
+                parseInt(buttonBaselineInputDOM.value),
+                parseInt(buttonPressInputDOM.value),
+                parseInt(buttonReleaseInputDOM.value)
+            );
+        };
+
+        buttonPressInputDOM.addEventListener("change", onChange);
+        buttonReleaseInputDOM.addEventListener("change", onChange);
+        buttonBaselineInputDOM.addEventListener("change", onChange);
+
+    }
 }

@@ -1,4 +1,4 @@
-import { onReceive } from "./serial-callback.ts";
+import { setWriter, onReceive } from "./serial-callback.ts";
 import { clearCommands } from "./serial-queue.ts";
 import { setLogSpeed, setWebPrint, setPrettyPrint, saveConfig, loadConfig, rebootToBootloader } from "./serial-commands.ts";
 import { resetState } from "./serial-state.ts";
@@ -35,6 +35,12 @@ saveDOM.addEventListener("click", async () => {
 });
 loadDOM.addEventListener("click", async () => {
     await loadConfig(write);
+
+    // reset user inputs here too
+    [...document.querySelectorAll(".button-press-input, .button-release-input, .button-baseline-input")].forEach((o) => {
+        const input = o as HTMLInputElement;
+        input.value = "";
+    });
 });
 bootselDOM.addEventListener("click", async () => {
     await rebootToBootloader(write);
@@ -101,6 +107,7 @@ async function connectedLoop() {
 
     // not awaited to allow the read loop
     afterConnect();
+    setWriter(write);
 
     while (connectedDevice.readable && keepRunning) {
         const textDecoder = new TextDecoderStream();

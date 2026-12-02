@@ -49,6 +49,11 @@ h1 {
     font-size: 16pt;
 }
 
+h2 {
+    margin-top: 16px;
+    font-size: 14pt;
+}
+
 .header-row {
     display: flex;
     flex-direction: row;
@@ -107,6 +112,13 @@ textarea {
 
 /* For the button ranges and stuff */
 
+.button-list {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+}
+
 .button-display {
     display: flex;
     flex-direction: column;
@@ -121,7 +133,7 @@ textarea {
     width: 2ex;
     height: 2ex;
     border: 2px double rgba(34, 34, 34, 1.0);
-    background-color: white;  /* TODO tie to value */
+    background-color: white;
 }
 
 .button-range {
@@ -144,7 +156,7 @@ textarea {
 .button-press-threshold {
     background-color: green;
     position: absolute;
-    top: 60%; /* TODO tie to value */
+    top: 60%;
     width: 100%;
     height: 4px;
 }
@@ -152,7 +164,26 @@ textarea {
 .button-release-threshold {
     background-color: red;
     position: absolute;
-    top: 40%; /* TODO tie to value */
+    top: 40%;
     width: 100%;
     height: 4px;
+}
+
+.button-display span {
+    white-space: pre;
+}
+
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type=number] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+    font-family: monospace;
+}
+
+.button-display input {
+    width: 5ex;
 }

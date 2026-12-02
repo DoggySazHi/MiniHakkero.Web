@@ -44,13 +44,20 @@
                     <button id="save">Save current config</button>
                     <button id="bootsel" class="disconnect">Reboot to BOOTSEL</button>
                 </div>
-                <div class="button-display">
-                    <div id="button-state">OFF</div>
-                    <div id="button-indicator" class="button-indicator"></div>
-                    <div id="button-range" class="button-range">
-                        <div id="button-value" class="button-value"></div>
-                        <div id="button-press-threshold" class="button-press-threshold"></div>
-                        <div id="button-release-threshold" class="button-release-threshold"></div>
+                <h2>Button view</h2>
+                <div class="button-list">
+                    <div class="button-display" style="display: none">
+                        <div class="button-state">OFF</div>
+                        <div class="button-indicator"></div>
+                        <div class="button-range">
+                            <div class="button-value"></div>
+                            <div class="button-press-threshold"></div>
+                            <div class="button-release-threshold"></div>
+                        </div>
+                        <span>Press  : <input type="number" class="button-press-input" step="1" min="1" max="8000"/></span>
+                        <span>Release: <input type="number" class="button-release-input" step="1" min="1" max="8000"/></span>
+                        <span>Base   : <input type="number" class="button-baseline-input" step="1" min="1" max="8000"/></span>
+                        <span>Value  : <input type="number" class="button-value-input" step="1" min="0" max="8000" disabled/></span>
                     </div>
                 </div>
             </div>
