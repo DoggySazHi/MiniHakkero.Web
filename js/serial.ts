@@ -1,5 +1,7 @@
 import { onReceive } from "./serial-callback.ts";
+import { clearCommands } from "./serial-queue.ts";
 import { setLogSpeed, setWebPrint, setPrettyPrint, saveConfig, loadConfig, rebootToBootloader } from "./serial-commands.ts";
+import { resetState } from "./serial-state.ts";
 
 let connectedDevice: SerialPort | null = null;
 let activeReader: ReadableStreamDefaultReader<string> | null = null;
@@ -97,7 +99,8 @@ async function connectedLoop() {
     disconnectDOM.style.display = "block";
     selectionModalDOM.style.display = "none";
 
-    await afterConnect();
+    // not awaited to allow the read loop
+    afterConnect();
 
     while (connectedDevice.readable && keepRunning) {
         const textDecoder = new TextDecoderStream();
@@ -126,8 +129,6 @@ async function connectedLoop() {
         await readableStreamClosed.catch(() => { });
     }
 
-    await beforeDisconnect();
-
     try {
         await connectedDevice.close();
     } catch (ex) {
@@ -135,6 +136,8 @@ async function connectedLoop() {
     }
 
     connectedDevice = null;
+    clearCommands();
+    resetState();
     statusDOM.textContent = "Disconnected";
     disconnectDOM.style.display = "none";
     selectionModalDOM.style.display = "block";
@@ -175,6 +178,8 @@ async function disconnect() {
     if (!activeReader || !connectedDevice) {
         return;
     }
+
+    await beforeDisconnect();
 
     keepRunning = false;
     statusDOM.textContent = "Disconnecting...";

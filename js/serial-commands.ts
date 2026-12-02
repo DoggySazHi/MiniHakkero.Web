@@ -3,19 +3,19 @@ import { queueCommand } from "./serial-queue.ts";
 type Writeable = (data: string) => Promise<void>;
 
 export async function setLogSpeed(write: Writeable, speed: number) {
-    if (!queueCommand("x0", `${speed}`)) return;
+    if (!await queueCommand("x0", `${speed}`)) return;
     await write(`x0 ${speed}`);
 }
 
 export async function setWebPrint(write: Writeable, active: boolean) {
     const activeString = active ? "1" : "0";
-    if (!queueCommand("x1", activeString)) return;
+    if (!await queueCommand("x1", activeString)) return;
     await write(`x1 ${activeString}`);
 }
 
 export async function setPrettyPrint(write: Writeable, active: boolean) {
     const activeString = active ? "1" : "0";
-    if (!queueCommand("x2", activeString)) return;
+    if (!await queueCommand("x2", activeString)) return;
     await write(`x2 ${activeString}`);
 }
 
@@ -27,21 +27,21 @@ export async function setTouchPinConfig(
     touchReleaseThreshold: number
 ) {
     const configString = `${pin} ${touchBaseline} ${touchPressThreshold} ${touchReleaseThreshold}`;
-    if (!queueCommand("x3", configString)) return;
+    if (!await queueCommand("x3", configString)) return;
     await write(`x3 ${configString}`);
 }
 
 export async function saveConfig(write: Writeable) {
-    if (!queueCommand("x4")) return;
+    if (!await queueCommand("x4")) return;
     await write(`x4`);
 }
 
 export async function loadConfig(write: Writeable) {
-    if (!queueCommand("x5")) return;
+    if (!await queueCommand("x5")) return;
     await write(`x5`);
 }
 
 export async function rebootToBootloader(write: Writeable) {
-    if (!queueCommand("x6")) return;
+    if (!await queueCommand("x6")) return;
     await write(`x6`);
 }
