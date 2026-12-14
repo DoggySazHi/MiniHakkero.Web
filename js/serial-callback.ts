@@ -93,6 +93,12 @@ export function onReceive(line: string) {
             buttonListDOM.appendChild(buttonDisplayDOM);
         }
 
+        // Bind event listeners if not already bound
+        if (buttonDisplayDOM.dataset.listenerIndex !== `${i}`) {
+            buttonDisplayDOM.dataset.listenerIndex = `${i}`;
+            addTouchConfigListeners(buttonDisplayDOM, i);
+        }
+
         buttonDisplayDOM.style.display = "flex";
 
         const buttonStateDOM = buttonDisplayDOM.querySelector(".button-state") as HTMLDivElement;
@@ -130,24 +136,30 @@ export function onReceive(line: string) {
             buttonBaselineInputDOM.value = `${buttonState.touchBaseline}`;
         }
         buttonValueInputDOM.value = `${buttonState.touchReading}`;
-
-        const onChange = async () => {
-            if (Write == null) {
-                return;
-            }
-
-            await setTouchPinConfig(
-                Write,
-                i - State.buttonStates.reduce((o, item) => o + (item.isTouchButton ? 0 : 1), 0),
-                parseInt(buttonBaselineInputDOM.value),
-                parseInt(buttonPressInputDOM.value),
-                parseInt(buttonReleaseInputDOM.value)
-            );
-        };
-
-        buttonPressInputDOM.addEventListener("change", onChange);
-        buttonReleaseInputDOM.addEventListener("change", onChange);
-        buttonBaselineInputDOM.addEventListener("change", onChange);
-
     }
+}
+
+// Only called once per button display, otherwise listeners pile up on every received line
+function addTouchConfigListeners(buttonDisplayDOM: HTMLDivElement, buttonIndex: number) {
+    const buttonPressInputDOM = buttonDisplayDOM.querySelector(".button-press-input") as HTMLInputElement;
+    const buttonReleaseInputDOM = buttonDisplayDOM.querySelector(".button-release-input") as HTMLInputElement;
+    const buttonBaselineInputDOM = buttonDisplayDOM.querySelector(".button-baseline-input") as HTMLInputElement;
+
+    const onChange = async () => {
+        if (Write == null) {
+            return;
+        }
+
+        await setTouchPinConfig(
+            Write,
+            buttonIndex - State.buttonStates.reduce((o, item) => o + (item.isTouchButton ? 0 : 1), 0),
+            parseInt(buttonBaselineInputDOM.value),
+            parseInt(buttonPressInputDOM.value),
+            parseInt(buttonReleaseInputDOM.value)
+        );
+    };
+
+    buttonPressInputDOM.addEventListener("change", onChange);
+    buttonReleaseInputDOM.addEventListener("change", onChange);
+    buttonBaselineInputDOM.addEventListener("change", onChange);
 }
