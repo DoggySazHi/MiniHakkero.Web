@@ -45,3 +45,8 @@ export async function rebootToBootloader(write: Writeable) {
     if (!await queueCommand("x6")) return;
     await write(`x6`);
 }
+
+export async function deleteConfig(write: Writeable) {
+    if (!await queueCommand("x7")) return;
+    await write(`x7`);
+}

@@ -1,6 +1,6 @@
 import { setWriter, onReceive } from "./serial-callback.ts";
 import { clearCommands } from "./serial-queue.ts";
-import { setLogSpeed, setWebPrint, setPrettyPrint, saveConfig, loadConfig, rebootToBootloader } from "./serial-commands.ts";
+import { setLogSpeed, setWebPrint, setPrettyPrint, saveConfig, loadConfig, rebootToBootloader, deleteConfig } from "./serial-commands.ts";
 import { resetState } from "./serial-state.ts";
 
 let connectedDevice: SerialPort | null = null;
@@ -18,6 +18,7 @@ const requestSerialPortDOM = getElementById<HTMLButtonElement>("request-serial-p
 const disconnectDOM = getElementById<HTMLButtonElement>("disconnect");
 const saveDOM = getElementById<HTMLButtonElement>("save");
 const loadDOM = getElementById<HTMLButtonElement>("load");
+const deleteDOM = getElementById<HTMLButtonElement>("delete");
 const bootselDOM = getElementById<HTMLButtonElement>("bootsel");
 const statusDOM = getElementById("status");
 
@@ -41,6 +42,9 @@ loadDOM.addEventListener("click", async () => {
         const input = o as HTMLInputElement;
         input.value = "";
     });
+});
+deleteDOM.addEventListener("click", async () => {
+    await deleteConfig(write);
 });
 bootselDOM.addEventListener("click", async () => {
     await rebootToBootloader(write);
