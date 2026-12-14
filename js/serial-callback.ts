@@ -76,11 +76,11 @@ export function onReceive(line: string) {
     currentStateDOM.textContent = State.miniHakkeroState.currentState;
     chargeStateDOM.textContent = State.miniHakkeroState.chargeState;
     batterySenseDOM.textContent = String(State.miniHakkeroState.batterySenseReading);
-    batterySenseVoltageDOM.textContent = `${(State.miniHakkeroState.batterySenseReading * 3.3 / 4095).toFixed(2)}`;
+    batterySenseVoltageDOM.textContent = `${(State.miniHakkeroState.batterySenseReading * 3.3 / 4095 * 2).toFixed(2)}`;
     statSenseReadingDOM.textContent = String(State.miniHakkeroState.statSenseReading);
-    statSenseVoltageDOM.textContent = `${(State.miniHakkeroState.statSenseReading * 3.3 / 4095).toFixed(2)}`;
+    statSenseVoltageDOM.textContent = `${(State.miniHakkeroState.statSenseReading * 3.3 / 4095 * 2).toFixed(2)}`;
     usbSenseReadingDOM.textContent = String(State.miniHakkeroState.usbSenseReading);
-    usbSenseReadingVoltageDOM.textContent = `${(State.miniHakkeroState.usbSenseReading * 3.3 / 4095).toFixed(2)}`;
+    usbSenseReadingVoltageDOM.textContent = `${(State.miniHakkeroState.usbSenseReading * 3.3 / 4095 * 2).toFixed(2)}`;
 
     for (let i = 0; i < State.buttonStates.length; i++) {
         const buttonState = State.buttonStates[i];
